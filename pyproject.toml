@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kr2akn"
+version = "0.1.0"
+description = "Korean statute and case-law to OASIS Akoma Ntoso (AKN) converter"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "iceonvenus" }]
+keywords = ["akoma-ntoso", "legaldocml", "korean-law", "xml", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing :: Markup :: XML",
+]
+dependencies = ["lxml>=5"]
+
+[project.urls]
+Homepage = "https://kr2akn.akn.kr/"
+Documentation = "https://kr2akn.akn.kr/docs/overview/"
+Repository = "https://github.com/iceonvenus/kr2akn"
+Issues = "https://github.com/iceonvenus/kr2akn/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+kr2akn = "kr2akn.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kr2akn = ["schemas/*.xsd", "registries/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

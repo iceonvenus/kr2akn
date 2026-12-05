@@ -1,0 +1,15 @@
+# Major Korean statutes used for the initial raw-ingestion corpus.
+# Format: one law ID per line. Comments are ignored by `kr2akn pipeline`.
+#
+# law_id  name
+001706    # 민법
+001702    # 상법
+001692    # 형법
+001700    # 민사소송법
+001671    # 형사소송법
+001218    # 행정소송법
+009290    # 민사집행법
+001697    # 부동산등기법
+001248    # 주택임대차보호법
+001872    # 근로기준법
+003793    # 산업재해보상보험법 시행령 (merged annex tables)

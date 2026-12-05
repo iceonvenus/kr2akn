@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local data / secrets / generated artifacts
+data/
+*.raw.xml
+*.akn.xml
+*.law.json
+*.model.json
+manifest.jsonl
+batch.log
+batch_result.json
+verify.json
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store

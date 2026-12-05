@@ -1,0 +1,14 @@
+kr2akn
+Copyright 2026 iceonvenus
+
+This product includes the OASIS Akoma Ntoso schema files:
+
+- src/kr2akn/schemas/akomantoso30.xsd
+- src/kr2akn/schemas/xml.xsd
+
+Source: https://akn4ai.github.io/akoma-ntoso-spec/schemas/
+Upstream: OASIS LegalDocumentML TC, Akoma Ntoso v2.0 Part 2 (AKN 3.1)
+License: CC-BY-4.0
+License URL: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The schema files are included verbatim and are not modified.
