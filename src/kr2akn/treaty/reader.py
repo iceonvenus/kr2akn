@@ -12,6 +12,7 @@ so the Korean and English expressions stay aligned.
 
 from __future__ import annotations
 
+import html
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field, fields
@@ -146,20 +147,22 @@ def _flatten_values(element: ET.Element) -> dict[str, str]:
         if child is element:
             continue
         tag = _strip_ns(child.tag)
-        text = clean_text("".join(child.itertext()))
+        text = clean_text(html.unescape("".join(child.itertext())))
         if text and tag not in values:
             values[tag] = text
     for key, value in element.attrib.items():
         tag = _strip_ns(key)
-        if value and value.strip() and tag not in values:
-            values[tag] = value.strip()
+        decoded = html.unescape(value) if value else value
+        if decoded and decoded.strip() and tag not in values:
+            values[tag] = decoded.strip()
     return values
 
 
 def _normalize_content(raw: str) -> str:
     if not raw:
         return ""
-    text = raw.replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
+    text = html.unescape(raw)
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
     text = re.sub(r"[ \t\f\v]+", " ", text)
     lines = [line.strip() for line in text.split("\n")]
     out: list[str] = []

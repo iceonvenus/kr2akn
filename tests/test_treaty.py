@@ -11,7 +11,10 @@ from kr2akn.errors import ParseError
 from kr2akn.lawgo.client import LawGoClient, SEARCH_URL, SERVICE_URL
 from kr2akn.treaty import (
     TreatyArticle,
+    TreatyContent,
+    TreatyDocument,
     TreatyEmitter,
+    TreatyMeta,
     TreatyReader,
     parse_treaty,
 )
@@ -287,3 +290,64 @@ def test_client_search_treaties_and_get_treaty(monkeypatch):
     assert "secret" not in final_url
     assert calls[2][1]["target"] == "trty"
     assert calls[2][1]["ID"] == "123456"
+
+
+def test_emit_duplicate_article_eids_use_hyphen_suffix():
+    meta = TreatyMeta(treaty_id="777", title_ko="중복 조문")
+    korean = TreatyContent(
+        preamble=None,
+        articles=[
+            TreatyArticle(num="제1조", heading="목적", text="첫 번째 조문"),
+            TreatyArticle(num="제1조", heading="정의", text="두 번째 조문"),
+            TreatyArticle(num="제1조", heading="범위", text="세 번째 조문"),
+        ],
+        conclusions=None,
+    )
+    doc = TreatyDocument(meta=meta, korean=korean)
+
+    root = ET.fromstring(TreatyEmitter().emit(doc, language="kor"))
+    treaty = _treaty(root)
+    eids = [
+        node.attrib["eId"] for node in treaty.findall(f".//{AKN}article")
+    ]
+    assert eids == ["art_1", "art_1-2", "art_1-3"]
+    assert not any("art_1b2" in eid for eid in eids)
+
+
+def test_reader_decodes_html_entities_in_body_and_metadata():
+    raw_xml = """<?xml version="1.0" encoding="utf-8"?>
+<조약>
+  <조약기본정보>
+    <조약일련번호>888</조약일련번호>
+    <조약명_한글>가&amp;nbsp;나&#160;다</조약명_한글>
+    <조약명_영문>Alpha&amp;nbsp;Beta&#160;Gamma</조약명_영문>
+    <상대국>국가&amp;nbsp;A&#160;국가B</상대국>
+  </조약기본정보>
+  <조약내용>
+    <조약전문>당사국은&amp;nbsp;협약을&#160;체결한다.</조약전문>
+    <조약본문>제1조(목적)&#160;이 협약은&amp;nbsp;테스트이다.</조약본문>
+  </조약내용>
+</조약>
+""".encode("utf-8")
+
+    doc = TreatyReader().parse(raw_xml)
+
+    assert doc.meta.title_ko == "가 나 다"
+    assert doc.meta.title_en == "Alpha Beta Gamma"
+    assert doc.meta.counterparty == "국가 A 국가B"
+    assert doc.english is None
+
+    assert doc.korean.preamble == "당사국은 협약을 체결한다."
+    assert doc.korean.articles == [
+        TreatyArticle(
+            num="제1조",
+            heading="목적",
+            text="이 협약은 테스트이다.",
+        )
+    ]
+
+    emitted = TreatyEmitter().emit(doc, language="kor").decode("utf-8")
+    assert "&amp;nbsp;" not in emitted
+    assert "&nbsp;" not in emitted
+    assert "&#160;" not in emitted
+    assert "\u00a0" not in emitted

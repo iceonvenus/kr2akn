@@ -178,9 +178,9 @@ class TreatyEmitter:
             eid = _article_eid(article.num, ordinal)
             if eid in used_eids:
                 duplicate = 2
-                while f"{eid}b{duplicate}" in used_eids:
+                while f"{eid}-{duplicate}" in used_eids:
                     duplicate += 1
-                eid = f"{eid}b{duplicate}"
+                eid = f"{eid}-{duplicate}"
             used_eids.add(eid)
             article_el = el(body, "article", eId=eid)
             el(article_el, "num", article.num)
