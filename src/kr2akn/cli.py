@@ -35,6 +35,8 @@ from kr2akn.statute.emit import StatuteEmitter
 from kr2akn.statute.mcp_reader import McpStatuteReader
 from kr2akn.statute.reader import StatuteReader
 from kr2akn.statute.schema_report import build_schema_report, merge_reports
+from kr2akn.treaty.emit import TreatyEmitter
+from kr2akn.treaty.reader import TreatyReader
 from kr2akn.validate.xsd import default_xsd_path, validate_xml
 
 
@@ -757,6 +759,68 @@ def cmd_emit_case_md(args: argparse.Namespace) -> int:
     return 0 if result.failed == 0 else 1
 
 
+def cmd_treaty(args: argparse.Namespace) -> int:
+    """Convert law.go.kr trty XML files into AKN treaty XML expressions."""
+    config = _config(args)
+    inputs: list[str] = list(getattr(args, "inputs", None) or [])
+    inputs.extend(list(getattr(args, "input_files", None) or []))
+    single_input = getattr(args, "input", None)
+    if isinstance(single_input, str):
+        inputs.append(single_input)
+    elif single_input:
+        inputs.extend(str(item) for item in single_input)
+    if not inputs:
+        raise Kr2AknError(
+            "missing_input",
+            "Pass at least one law.go.kr trty XML file.",
+        )
+
+    out_arg = getattr(args, "output_dir", None) or getattr(args, "out_dir", None)
+    output_dir = (
+        Path(out_arg).expanduser()
+        if out_arg
+        else config.akn_dir() / "treaty"
+    )
+    reader = TreatyReader()
+    emitter = TreatyEmitter()
+    results: list[dict[str, Any]] = []
+    for raw_path in inputs:
+        path = Path(raw_path)
+        data = path.read_bytes()
+        treaty = reader.parse(
+            data,
+            fallback_treaty_id=path.stem or None,
+            raw_path=str(path),
+            raw_sha256=sha256_bytes(data),
+        )
+        emitted = emitter.emit_both(treaty)
+        files: dict[str, str] = {}
+        sizes: dict[str, int] = {}
+        for lang, xml_bytes in emitted.items():
+            out_path = output_dir / f"{treaty.meta.treaty_id}.{lang}.akn.xml"
+            write_bytes_atomic(out_path, xml_bytes)
+            files[lang] = str(out_path)
+            sizes[lang] = len(xml_bytes)
+        results.append({
+            "treaty_id": treaty.meta.treaty_id,
+            "title_ko": treaty.meta.title_ko,
+            "title_en": treaty.meta.title_en,
+            "korean": files.get("kor"),
+            "english": files.get("eng"),
+            "files": files,
+            "languages": list(emitted),
+            "bytes": sizes,
+            "input": str(path),
+        })
+        print(
+            f"[treaty] {treaty.meta.treaty_id} {treaty.meta.title_ko or ''} "
+            f"-> {', '.join(files.values())}",
+            file=sys.stderr,
+        )
+    _print_json(results)
+    return 0
+
+
 def cmd_merge(args: argparse.Namespace) -> int:
     config = _config(args)
     report_dir = config.report_dir()
@@ -1108,6 +1172,28 @@ def build_parser() -> argparse.ArgumentParser:
     p_merge = sub.add_parser("merge", help="Merge per-law schema reports")
     common(p_merge)
     p_merge.set_defaults(func=cmd_merge)
+
+    p_treaty = sub.add_parser(
+        "treaty",
+        help="Convert law.go.kr trty XML files into AKN treaty XML (kor/eng)",
+    )
+    common(p_treaty)
+    p_treaty.add_argument(
+        "inputs",
+        nargs="*",
+        help="law.go.kr trty XML file(s)",
+    )
+    p_treaty.add_argument(
+        "--input",
+        dest="input_files",
+        action="append",
+        help="law.go.kr trty XML file (repeatable)",
+    )
+    p_treaty.add_argument(
+        "--output-dir",
+        help="AKN output directory (default: <data-dir>/akn/treaty)",
+    )
+    p_treaty.set_defaults(func=cmd_treaty)
 
     p_akn2kr = sub.add_parser(
         "akn2kr",

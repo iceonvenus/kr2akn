@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<조약>
+  <조약기본정보>
+    <조약일련번호>123456</조약일련번호>
+    <조약번호>제1000호</조약번호>
+    <조약명_한글>국제물품매매계약에 관한 국제연합 협약</조약명_한글>
+    <조약명_영문>United Nations Convention on Contracts for the International Sale of Goods</조약명_영문>
+    <조약구분>다자조약</조약구분>
+    <체결일자>19800411</체결일자>
+    <발효일자>19880101</발효일자>
+    <공포일자>19880201</공포일자>
+    <상대국>체약국</상대국>
+    <국제조약명>CISG</국제조약명>
+  </조약기본정보>
+  <조약내용>
+    <조약전문>전문
+국제물품매매계약에 관한 국제연합 협약의 체약국들은
+국제물품매매계약에 적용할 통일법을 촉진할 것을 고려하여
+다음과 같이 합의하였다.</조약전문>
+    <조약본문>제1조(목적) 이 협약은 국제물품매매계약에 적용한다.
+제2조(정의) 이 협약의 목적상 "매도인"이란 물품을 공급하는 자를 말한다.
+이 협약의 정본은 각 체약국의 정부에 보관한다.</조약본문>
+  </조약내용>
+  <조약영문내용>
+    <조약전문>Preamble
+The States Parties to this Convention,
+Considering that the development of international trade on the basis of equality would contribute to friendly relations,
+Have agreed as follows:</조약전문>
+    <조약본문>Article 1 (Purpose) This Convention applies to contracts of sale of goods between parties whose places of business are in different States.
+Article 2 (Definitions) For the purposes of this Convention, "seller" means the person who supplies the goods.
+IN WITNESS WHEREOF, the undersigned plenipotentiaries, being duly authorized thereto, have signed this Convention.</조약본문>
+  </조약영문내용>
+</조약>
